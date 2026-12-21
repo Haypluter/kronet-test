@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KRONET test kaydı</title>
+<meta name="description" content="KRONET mobil uygulamasının test sürecine katılmak için e-postanı bırak.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#eef6f1);--muted:light-dark(#4a5550,#a9bdb2);--acc:#00a862;--band:light-dark(#00a862,#0b3b25);--mist:light-dark(#eafaf2,#0d2419);--err:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+header{background:var(--band);color:#fff;padding:20px 16px}
+header div,main,footer div{max-width:1040px;margin:0 auto}
+.logo{font:700 22px 'Space Grotesk',sans-serif;letter-spacing:.02em}
+main{flex:1;width:100%;padding:56px 16px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:center}
+h1{font:700 clamp(32px,6vw,52px)/1.05 'Space Grotesk',sans-serif;margin:0 0 16px}
+p.lead{font-size:17px;color:var(--muted);max-width:60ch;margin:0}
+form{background:var(--mist);border-radius:16px;padding:28px}
+label{display:block;font-weight:600;margin-bottom:8px}
+input[type=email]{width:100%;font:16px Inter,sans-serif;padding:14px;border:2px solid light-dark(#cfe6da,#1f4a35);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;color:var(--muted);margin:16px 0}
+.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--acc);flex:none}
+button{width:100%;min-height:48px;font:700 17px 'Space Grotesk',sans-serif;border:0;border-radius:10px;background:var(--acc);color:#fff;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.hp{position:absolute;left:-9999px}
+#msg{min-height:24px;margin:14px 0 0;font-weight:600}
+#msg.ok{color:var(--acc)}#msg.bad{color:var(--err)}
+.done h2{font:700 28px/1.1 'Space Grotesk',sans-serif;margin:0 0 8px}
+footer{padding:20px 16px;font-size:13px;color:var(--muted)}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);padding-top:32px;gap:28px}}
+</style>
+</head>
+<body>
+<header><div class="logo">KRONET</div></header>
+<main>
+  <section>
+    <h1>KRONET'i test etmek ister misiniz?</h1>
+    <p class="lead">Mobil uygulamamızın test sürümünü ilk deneyenlerden olun. E-postanızı bırakın, test süreci başladığında size davet gönderelim.</p>
+  </section>
+  <section id="box">
+    <form id="f" novalidate>
+      <label for="email">E-posta adresiniz</label>
+      <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="ornek@mail.com" required maxlength="254">
+      <input class="hp" id="website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="check"><input id="consent" type="checkbox" required> E-posta adresimin yalnızca KRONET test daveti ve test süreciyle ilgili bilgilendirme için saklanmasını kabul ediyorum.</label>
+      <button id="btn" type="submit">Test listesine katıl</button>
+      <p id="msg" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+</main>
+<footer><div>© KRONET · E-posta adresiniz üçüncü kişilerle paylaşılmaz. Listeden çıkmak isterseniz bize yazmanız yeterli.</div></footer>
+<script>
+{
+  const URL_ = 'https://hkgmvpjiuxezlsevrjuo.supabase.co/rest/v1/beta_testers';
+  const KEY = 'sb_publishable_ClIVwQN2A5zI3yLLmNEHKA_KFRQ2wVR';
+  const f = document.getElementById('f'), email = document.getElementById('email'),
+        consent = document.getElementById('consent'), btn = document.getElementById('btn'),
+        msg = document.getElementById('msg'), box = document.getElementById('box');
+  const re = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
+  const say = (t, ok) => { msg.textContent = t; msg.className = ok ? 'ok' : 'bad'; };
+  const done = (title, text) => {
+    box.innerHTML = '<div class="done" style="background:var(--mist);border-radius:16px;padding:28px"><h2></h2><p></p></div>';
+    box.querySelector('h2').textContent = title; box.querySelector('p').textContent = text;
+  };
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = email.value.trim();
+    if (document.getElementById('website').value) return done('Teşekkürler!', 'Kaydınız alındı.');
+    if (!re.test(v) || v.length > 254) { say('Lütfen geçerli bir e-posta adresi yazın.'); email.focus(); return; }
+    if (!consent.checked) { say('Devam etmek için onay kutusunu işaretleyin.'); consent.focus(); return; }
+    btn.disabled = true; say('Kaydediliyor…', true);
+    try {
+      const r = await fetch(URL_, {
+        method: 'POST',
+        headers: { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ email: v })
+      });
+      if (r.status === 201) return done('Harika, listedesiniz!', 'Test süreci başladığında ' + v + ' adresine davet göndereceğiz.');
+      if (r.status === 409) return done('Zaten listedesiniz', 'Bu e-posta adresi daha önce kaydedilmiş. Test başladığında haber vereceğiz.');
+      if (r.status === 400) { say('Bu e-posta adresi kabul edilmedi. Lütfen kontrol edin.'); }
+      else { say('Bir sorun oluştu. Lütfen biraz sonra tekrar deneyin.'); }
+    } catch (err) {
+      say('Bağlantı kurulamadı. İnternetinizi kontrol edip tekrar deneyin.');
+    }
+    btn.disabled = false;
+  });
+}
+</script>
+</body>
+</html>
